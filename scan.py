@@ -1,50 +1,110 @@
 import m
+import math
 import sys
-import msf
+from msf import find_veins,get_sphere_blocks
+m.options.legacy_dict_return_values = True
 
-x = m.player_position()[0]
-y = m.player_position()[1]-1
-z = m.player_position()[2]
-radius = 9
+x,y,z = m.player_position()[0],m.player_position()[1],m.player_position()[2]
+blocks1 = m.getblocklist(get_sphere_blocks(x,y,z,64))
+block_cords = get_sphere_blocks(x,y,z,64)
 
-layer_0 = [
-    [x,y-1,z],
-    [x,y-1,z-1],
-    [x-1,y-1,z],
-    [x,y-1,z+1],
-    [x+1,y-1,z],
-    [x-1,y-1,z-1],
-    [x-1,y-1,z+1],
-    [x+1,y-1,z+1],
-    [x+1,y-1,z-1], 
+ignore_list_raw = ['air',
+               'grass_block[snowy=false]',
+               'dirt',
+               'short_grass',
+               'stone',
+               'granite',
+               'diorite',
+               'bush',
+               'andesite',
+               'gravel',
+               'bedrock',
+               'cave_air'
+               'oak_planks',
+               'nether_sprouts',
+               'shroomlight',
+               'warped_fungus',
+               'warped_roots',
+               'warped_nylium',
+               'netherrack',
+               'glowstone']
+
+ignore_list = []
+for i in ignore_list_raw:
+    ignore_list.append(f'minecraft:{i}')
+
+ignore_blocks_with_states_raw = [
+    'glow_lichen',
+    'water',
+    'deepslate',
+    'lava',
+    'note_block',
+    'observer',
+    'waxed_copper_bulb',
+    'oak_log',
+    'birch_log',
+    'birch_leaves',
+    'oak_leaves',
+    'oak_fence'
+    'warped_stem',
+    'fire'
 ]
 
-layer_1 = [
-    [x,y,z],
-    [x,y,z-1],
-    [x-1,y,z],
-    [x,y,z+1],
-    [x+1,y,z],
-    [x-1,y,z-1],
-    [x-1,y,z+1],
-    [x+1,y,z+1],
-    [x+1,y,z-1],
-]
+ignore_blocks_with_states = []
+for i in ignore_blocks_with_states_raw:
+    ignore_blocks_with_states.append(i+'[')
 
-layer_2 = [
-    [x,y+1,z],
-    [x,y+1,z-1],
-    [x-1,y+1,z],
-    [x,y+1,z+1],
-    [x+1,y+1,z],
-    [x-1,y+1,z-1],
-    [x-1,y+1,z+1],
-    [x+1,y+1,z+1],
-    [x+1,y+1,z-1],
-]
+from collections import defaultdict
 
-# Layer-0 (Below,Below):
-# Layer-1 (Below/On):
-# Layer-2 (In):
+blocks2 = defaultdict(list)
 
-m.echo(msf.scan(radius=9))
+for block, coords in zip(blocks1, block_cords):
+    if block not in ignore_list:
+        blocks2[block.removeprefix('minecraft:')].append(coords)
+
+blocks = {}
+val= 0
+
+for name, coords in blocks2.items():
+    if not any(name.startswith(prefix) for prefix in ignore_blocks_with_states):
+        blocks[name] = coords
+
+args = len(sys.argv)-1
+
+if args==1:
+    block_name = sys.argv[1]
+    if block_name in blocks.keys():
+        matches = find_veins(blocks[block_name])
+
+        vein = 1
+        for i in matches:
+            match = matches[vein-1]
+            m.echo(f'Vein {vein}: {match[0]}, {match[1]}, {match[2]}')
+            vein+=1
+    else:
+        m.echo(f'No match found. Checking for {block_name} ore')
+        block_name+='_ore'
+        if block_name in blocks.keys():
+            matches = find_veins(blocks[block_name])
+
+            vein = 1
+            for i in matches:
+                match = matches[vein-1]
+                m.echo(f'Vein {vein}: {match[0]}, {match[1]}, {match[2]}')
+                vein+=1
+        else:
+            m.echo('No match found.')
+
+elif args==2:
+    block_name = sys.argv[1]
+    if block_name in blocks.keys():
+        global cords
+        cords = find_veins(blocks[block_name])
+    try:
+        index = int(sys.argv[2])-1
+        m.echo(cords[index])
+    except ValueError:
+        m.echo('Unknown Index')   
+
+else:
+    m.echo(blocks)

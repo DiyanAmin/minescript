@@ -125,7 +125,7 @@ def get_json(dict_num:str):
 
 
 #Block/Entity Scanner
-def scan(filter:bool=False,filter_list:list=[],search:bool=False,search_list:list=[],type:str='blocks',radius:int=50):
+def scan(filter:bool=False,filter_list:list=[],search:bool=False,searcwh_list:list=[],type:str='blocks',radius:int=50):
     '''
 
     Scans for nearby blocks or entities (WIP)
@@ -166,12 +166,63 @@ def get_args():
 def get_pos():
     return int(m.player_position()[0]),int(m.player_position()[1])-1,int(m.player_position()[2])
 
+def get_sphere_blocks(x, y, z, radius=10):
+    """
+    Returns a list of block coordinates inside a sphere.
 
-#Init Funcs
+    Example:
+        get_sphere_blocks(10, 64, 10, 2)
+        -> [[8,64,10], [9,63,10], ...]
+    """
+    blocks = []
 
-write_json(
-    {
-        "username":m.player_name(),
-        "bridging_cords":[-120,-22,178]
-    },-1
-)
+    r2 = radius * radius
+
+    for dx in range(-radius, radius + 1):
+        for dy in range(-radius, radius + 1):
+            for dz in range(-radius, radius + 1):
+                if dx * dx + dy * dy + dz * dz <= r2:
+                    blocks.append([int(x + dx), int(y + dy), int(z + dz)])
+
+    return blocks
+
+def find_veins(coords):
+    """
+    coords = [[x,y,z], ...]
+    returns one representative coordinate per connected vein
+    """
+
+    coords_set = {tuple(c) for c in coords}
+    visited = set()
+    veins = []
+
+    directions = [
+        (1,0,0), (-1,0,0),
+        (0,1,0), (0,-1,0),
+        (0,0,1), (0,0,-1)
+    ]
+
+    for start in coords_set:
+        if start in visited:
+            continue
+
+        stack = [start]
+        visited.add(start)
+
+        vein = []
+
+        while stack:
+            x, y, z = stack.pop()
+            vein.append([x, y, z])
+
+            for dx, dy, dz in directions:
+                neighbour = (x + dx, y + dy, z + dz)
+
+                if neighbour in coords_set and neighbour not in visited:
+                    visited.add(neighbour)
+                    stack.append(neighbour)
+
+        # store only the first block of the vein
+        veins.append(vein[0])
+
+    return veins

@@ -42,9 +42,10 @@ if len(sys.argv) == 2:
 if len(sys.argv)==1:
     player_no = 1
     for e in ent_data:
-        m.echo(f'{player_no}. {e} is at {ent_data[e]}\n')
+        x,y,z = ent_data[e]
+        m.echo(f'{player_no}. {e} is at {int(x)} {int(y)} {int(z)}\n')
         player_no+=1
-    m.echo('\n\nDone\n\n')
+    m.echo('Done')
 elif len(sys.argv)==2:
     for e in ent_data:
         if e==sys.argv[1]:

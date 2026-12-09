@@ -1,8 +1,7 @@
-import m
-import sys
+import json,time,m,sys,math
 from keyboard import is_pressed
 from time import sleep
-import math
+import customtkinter as ctk
 m.msf.add_job()
 m.options.legacy_dict_return_values = True
 entity = sys.argv[1]
@@ -22,29 +21,99 @@ def distance(pos1, pos2):
         (pos1[2] - pos2[2])**2
     )
 
+def upd_webpage():
+    while not is_pressed('t'):
+        player_pos = m.player_position()
+
+        entities = m.entities()
+        names = {
+            h['name']: (h['position'], h['type'])
+            for h in entities
+        }
+
+        data = {}
+
+        for name, (pos, etype) in names.items():
+
+            if etype != "entity.minecraft.player":
+                continue
+
+            if name == m.player_name():
+                continue
+
+            data[name] = {
+                "player_pos": [
+                    round(pos[0], 1),
+                    round(pos[1], 1),
+                    round(pos[2], 1)
+                ],
+                "distance": round(
+                    distance(pos, player_pos),
+                    1
+                )
+            }
+
+        with open("hud.json", "w") as f:
+            json.dump(data, f, indent=4)
+
+        sleep(0.1)
+
 if entity == "near":
     while not is_pressed('t'):
-        entities = m.entities()
-        # keep both name and type
-        names = {h['name']: (h['position'], h['type']) for h in entities}
+        def upd():
+            entities = m.entities()
+            names = {h['name']: (h['position'], h['type']) for h in entities}
 
-        player_pos = m.player_position()  # [x, y, z]
+            player_pos = m.player_position()  # [x, y, z]
 
-        nearby = []
-        for name, (cords, etype) in names.items():
-            if etype == "entity.minecraft.player" and name!=m.player_name() :  # ✅ only players
-                if distance(cords, player_pos) <= 50:
-                    x, y, z = cords
-                    dist = round(distance(cords, player_pos), 1)
-                    nearby.append(f"{name} [{dist} blocks]")
+            global nearby
+            nearby = []
+            for name, (cords, etype) in names.items():
+                if etype == "entity.minecraft.player" and name!=m.player_name() : 
+                    if distance(cords, player_pos) <= 50:
+                        x, y, z = cords
+                        dist = round(distance(cords, player_pos), 1)
+                        nearby.append(f"{name} [{dist} blocks]")
 
-        if nearby:
-            m.echo("\n\n\nNearby players:\n" + "\n".join(nearby) + "\n\n\n")
+            if r.winfo_exists():
+                players = ''
+                players_appended = 0
+                if nearby:
+                    for i in nearby:
+                        players+=f'{i}\n'
+                        players_appended+=1
+                        if players_appended==8:
+                            players+=f'+{len(nearby)-8} more'
+                            break
+                else:
+                    players = 'No players found.'
+                lblplayers.configure(text=players)
+                r.after(100,upd)
+            else:
+                return
+
+        global nearby
+        r = ctk.CTk()
+        r.geometry('300x300+0+410')
+        r.overrideredirect(True)
+        r.attributes('-topmost',True)
+        r.title('Nearby Players')
+        r.attributes(transparentcolor='#ffffff')
+        r.config(bg='#ffffff')
+
+        lblplayers = ctk.CTkLabel(r,text='-',text_color="#dd0505",bg_color='#ffffff',font=('Helvetica',26))
+
+        lblplayers.pack(pady=10)
+        upd()
+        r.mainloop()
             
         if is_pressed('t'):
             break
 
         sleep(0.5)
+
+elif entity == 'info':
+    upd_webpage()
 
 if ent_num>2:
     if sys.argv[2]!='look':

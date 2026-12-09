@@ -1,7 +1,7 @@
 import m
 import sys
 
-if len(sys.argv)!=1: #is arg is provided
+if len(sys.argv)==2: #is arg is provided
     direction = sys.argv[1]
     yaw = 0
     if direction=='north':
@@ -22,6 +22,13 @@ if len(sys.argv)!=1: #is arg is provided
         yaw = 45
         
     m.player_set_orientation(yaw,0)
+
+if len(sys.argv)==4:
+    x = int(sys.argv[1])
+    y = int(sys.argv[2])
+    z = int(sys.argv[3])
+
+    m.player_look_at(x,y,z)
 
 else:#Auto precise look at nearest direction
     yaw  = m.player_orientation()[0]
