@@ -1,5 +1,6 @@
 import m
 import sys
+import math
 
 def display(msg):
     m.echo(f'\n\n\n\n{msg}\n\n\n\n')
@@ -226,3 +227,22 @@ def find_veins(coords):
         veins.append(vein[0])
 
     return veins
+
+def orbital_strike_coords(center_x, center_z, radii, points_per_ring):
+    coords = []
+
+    for index, r in enumerate(radii):
+        ring = []
+
+        for i in range(points_per_ring):
+            theta = 2 * math.pi * i / points_per_ring
+            x = center_x + r * math.cos(theta)
+            z = center_z + r * math.sin(theta)
+            ring.append([round(x, 3), round(z, 3)])
+
+        coords.append(ring)
+
+        if index + 1 < len(radii):
+            points_per_ring += (radii[index + 1] - radii[index])+5
+
+    return coords

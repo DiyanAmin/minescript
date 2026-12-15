@@ -19,25 +19,20 @@ while not ip('t'):
     if ipm("right") and item=='minecraft:clock':
         if not frozen:
             m.execute('/tick freeze')
-            # m.echo('Game Frozen')
             frozen=True
         else:
             m.execute('/tick unfreeze')
-            # m.echo('Game unfrozen')
             frozen=False
 
     elif ipm('middle') and item=='minecraft:clock':
         m.execute('/tick step')
-        # m.echo('Stepping 1 tick.')
 
     elif ipm('left') and item=='minecraft:clock':
         if not sped_up:
             m.execute('/tick rate 9999.99')
-            # m.echo('Game is sped up.')
             sped_up=True
         else:
             m.execute('/tick rate 20')
-            # m.echo('Game is normal.')
             sped_up=False
 
     sleep(0.075)

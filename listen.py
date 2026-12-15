@@ -13,20 +13,22 @@ if obj=='orbital':
         try:
             item = m.player_hand_items()['main_hand']['item']
         except TypeError:
-            pass
+            continue
 
         if ipm('right') and item=='minecraft:fishing_rod':
-            m.execute("/clear @s minecraft:fishing_rod[minecraft:item_name='Orbital Strike Canon Mk.1'] 1")
-
             try:
                 x = m.player_get_targeted_block(100000000)[0][0]
-                y = m.player_get_targeted_block(100000000)[0][1]+1
+                y = 100
                 z = m.player_get_targeted_block(100000000)[0][2]
             except TypeError:
                 continue
 
-            m.execute(f'summon tnt {x} {y} {z}')
+            cords = m.msf.orbital_strike_coords(x,z,[i for i in range(3,80,5)],50)
 
+            m.execute(f'summon tnt {x} {y} {z}')
+            for i in cords:
+                for k in i:
+                    m.execute(f'summon tnt {k[0]} {y} {k[1]}')
         elif ipm() and item=='minecraft:fishing_rod':
             m.execute("/clear @s minecraft:fishing_rod[minecraft:item_name='Orbital Strike Canon Mk.1'] 1")
 
@@ -34,7 +36,7 @@ if obj=='orbital':
                 x = m.player_get_targeted_block(100000000)[0][0]
                 z = m.player_get_targeted_block(100000000)[0][2]
             except TypeError:
-                pass
+                continue
 
             y=400
 

@@ -5,8 +5,8 @@ from msf import find_veins,get_sphere_blocks
 m.options.legacy_dict_return_values = True
 
 x,y,z = m.player_position()[0],m.player_position()[1],m.player_position()[2]
-blocks1 = m.getblocklist(get_sphere_blocks(x,y,z,64))
-block_cords = get_sphere_blocks(x,y,z,64)
+blocks1 = m.getblocklist(get_sphere_blocks(x,y,z,32))
+block_cords = get_sphere_blocks(x,y,z,32)
 
 ignore_list_raw = ['air',
                'grass_block[snowy=false]',
@@ -82,18 +82,31 @@ if args==1:
             m.echo(f'Vein {vein}: {match[0]}, {match[1]}, {match[2]}')
             vein+=1
     else:
-        m.echo(f'No match found. Checking for {block_name} ore')
-        block_name+='_ore'
-        if block_name in blocks.keys():
-            matches = find_veins(blocks[block_name])
+        valid = False
+        valids = []
+        for i in list(blocks.keys()):
+            if i.startswith(sys.argv[1]):
+                valids.append(i)
+                valid = True
 
-            vein = 1
-            for i in matches:
-                match = matches[vein-1]
-                m.echo(f'Vein {vein}: {match[0]}, {match[1]}, {match[2]}')
-                vein+=1
-        else:
-            m.echo('No match found.')
+        if valid:
+            m.echo(f'Found {sys.argv[1]} at:')
+            for i in valids:
+                m.echo(blocks[i])
+
+        if not valid:
+            m.echo(f'No match found. Checking for {block_name} ore')
+            block_name+='_ore'
+            if block_name in blocks.keys():
+                matches = find_veins(blocks[block_name])
+
+                vein = 1
+                for i in matches:
+                    match = matches[vein-1]
+                    m.echo(f'Vein {vein}: {match[0]}, {match[1]}, {match[2]}')
+                    vein+=1
+            else:
+                m.echo('No match found.')
 
 elif args==2:
     block_name = sys.argv[1]
