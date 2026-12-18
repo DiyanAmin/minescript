@@ -18,7 +18,7 @@ if obj=='orbital':
         if ipm('right') and item=='minecraft:fishing_rod':
             try:
                 x = m.player_get_targeted_block(100000000)[0][0]
-                y = 100
+                y = m.player_get_targeted_block(100000000)[0][1] + 50
                 z = m.player_get_targeted_block(100000000)[0][2]
             except TypeError:
                 continue
@@ -29,6 +29,8 @@ if obj=='orbital':
             for i in cords:
                 for k in i:
                     m.execute(f'summon tnt {k[0]} {y} {k[1]}')
+
+                    
         elif ipm() and item=='minecraft:fishing_rod':
             m.execute("/clear @s minecraft:fishing_rod[minecraft:item_name='Orbital Strike Canon Mk.1'] 1")
 

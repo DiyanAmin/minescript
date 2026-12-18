@@ -88,6 +88,7 @@ if job=='xray':
                     else:
                         selected_ore = deepslates[selected_ore_index]
                     m.echo(f'Ore type: {selected_ore}')
+                    ser.write((selected_ore + '\n').encode())
 
                 elif inp=='btn3':
                     selected_ore_index+=1
@@ -96,6 +97,7 @@ if job=='xray':
                     else:
                         selected_ore = deepslates[selected_ore_index]
                     m.echo(f'Ore type: {selected_ore}')
+                    ser.write((selected_ore + '\n').encode())
             
                 elif inp=='btn5':
                     if deepslate_toggle:
@@ -103,15 +105,18 @@ if job=='xray':
                         m.echo('Deepslate ores: OFF')
                         if selected_ore.startswith('deepslate_'):
                             selected_ore = selected_ore.removeprefix('deepslate_')
+                            ser.write((selected_ore + '\n').encode())
                     else:
                         deepslate_toggle=True
                         m.echo('Deeplsate ores: ON')
                         if not selected_ore.startswith('deepslate_'):
                             selected_ore = 'deepslate_'+selected_ore
+                            ser.write((selected_ore + '\n').encode())
             except IndexError:
                 selected_ore_index=0
                 selected_ore='iron_ore'
                 m.echo('Selected Ore: iron_ore')
+                ser.write((selected_ore + '\n').encode())
 
             if inp=='btn2':
                 if selected_ore!='':
